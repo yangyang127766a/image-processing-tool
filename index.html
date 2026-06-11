@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Image Processing Suite - Advanced Text & Background Remover</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { 
+            max-width: 1400px; 
+            margin: 0 auto; 
+            background: white; 
+            border-radius: 16px; 
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 { 
+            color: #333; 
+            margin-bottom: 10px;
+            text-align: center;
+            font-size: 32px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #eee;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+        }
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .workspace {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+        .panel {
+            display: flex;
+            flex-direction: column;
+        }
+        .panel h2 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #333;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        .controls {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .control-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+        input[type="file"],
+        input[type="color"],
+        input[type="range"],
+        input[type="text"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+        input[type="file"]:hover,
+        select:hover {
+            border-color: #667eea;
+        }
+        input[type="range"] {
+            padding: 0;
+        }
+        .range-value {
+            text-align: center;
+            color: #667eea;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        button.secondary {
+            background: #6c757d;
+        }
+        button.secondary:hover {
+            box-shadow: 0 5px 20px rgba(108, 117, 125, 0.4);
+        }
+        button.danger {
+            background: #dc3545;
+        }
+        canvas {
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            max-width: 100%;
+            height: auto;
+            margin-bottom: 15px;
+        }
+        .canvas-container {
+            background: #f0f0f0;
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #667eea;
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            font-size: 13px;
+            color: #004085;
+            line-height: 1.6;
+        }
+        .list-container {
+            background: #f8f9fa;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 15px;
+        }
+        .item {
+            background: white;
+            border: 1px solid #ddd;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        .item-content {
+            flex: 1;
+        }
+        .item-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+            word-break: break-word;
+            font-size: 13px;
+        }
+        .item-buttons {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+        .item-buttons button {
+            padding: 6px 12px;
+            font-size: 12px;
+            margin: 0;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+        .progress {
+            width: 100%;
+            height: 6px;
+            background: #ddd;
+            border-radius: 3px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s;
+        }
+        .status-message {
+            padding: 12px;
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            display: none;
+            font-size: 13px;
+            align-items: center;
+            gap: 10px;
+        }
+        .status-message.show {
+            display: flex;
+        }
+        .status-message.error {
+            background: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+        .status-message.info {
+            background: #d1ecf1;
+            border-color: #bee5eb;
+            color: #0c5460;
+        }
+        .mode-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        .mode-btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 10px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 12px;
+        }
+        .mode-btn.active {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+        }
+        .batch-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .batch-item {
+            background: #f8f9fa;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+        }
+        .batch-item img {
+            width: 100%;
+            height: auto;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            max-height: 120px;
+            object-fit: cover;
+        }
+        .batch-item-name {
+            font-size: 12px;
+            color: #666;
+            word-break: break-word;
+            margin-bottom: 8px;
+        }
+        .batch-item-buttons {
+            display: flex;
+            gap: 5px;
+        }
+        .batch-item-buttons button {
+            flex: 1;
+            padding: 6px;
+            font-size: 11px;
+            margin: 0;
+        }
+        @media (max-width: 1024px) {
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+        }
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            h1 {
+                font-size: 24px;
+            }
+            button {
+                padding: 10px 16px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎨 AI Image Processing Suite</h1>
+        <p class="subtitle">Advanced Text Removal, Background Removal & Batch Processing</p>
+
+        <!-- Tabs Navigation -->
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="text-removal">🔤 Text Removal</button>
+            <button class="tab-btn" data-tab="background-removal">🎯 Background Removal</button>
+            <button class="tab-btn" data-tab="batch-processing">🔄 Batch Processing</button>
+            <button class="tab-btn" data-tab="settings">⚙️ Settings</button>
+        </div>
+
+        <!-- TEXT REMOVAL TAB -->
+        <div class="tab-content active" id="text-removal">
+            <div class="workspace">
+                <div class="panel">
+                    <h2>📸 Upload & Detect</h2>
+                    
+                    <div class="controls">
+                        <div class="control-group">
+                            <label for="textUpload">Upload Image</label>
+                            <input type="file" id="textUpload" accept="image/*">
+                        </div>
+
+                        <div class="mode-selector">
+                            <button class="mode-btn active" data-mode="detect">🔍 Detect</button>
+                            <button class="mode-btn" data-mode="manual">✏️ Manual</button>
+                            <button class="mode-btn" data-mode="remove">✂️ Remove</button>
+                        </div>
+
+                        <div class="progress" style="display: none;" id="textProgress">
+                            <div class="progress-bar" id="textProgressBar"></div>
+                        </div>
+
+                        <div class="status-message" id="textStatus"></div>
+
+                        <button id="detectTextBtn" disabled>🔍 Detect Text</button>
+                        <button id="removeTextBtn" disabled class="secondary">✂️ Remove Selected</button>
+                        <button id="applyInpaintBtn" disabled class="secondary">🖌️ Apply Inpainting</button>
+                        <button id="undoTextBtn" disabled class="secondary">↶ Undo</button>
+                        <button id="downloadTextBtn" disabled>⬇️ Download</button>
+                        <button id="resetTextBtn" class="secondary">🔄 Reset</button>
+                    </div>
+
+                    <div class="canvas-container">
+                        <canvas id="textCanvas"></canvas>
+                    </div>
+
+                    <div class="info-box">
+                        💡 <strong>How to use:</strong><br>
+                        1️⃣ Upload image<br>
+                        2️⃣ Choose: Detect (OCR) or Manual selection<br>
+                        3️⃣ Mark text to remove<br>
+                        4️⃣ Apply inpainting algorithm<br>
+                        5️⃣ Download result
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h2>✏️ Detected Text & Editing</h2>
+                    
+                    <div class="controls">
+                        <label>Inpainting Method</label>
+                        <select id="inpaintMethod">
+                            <option value="telea">Telea's Algorithm (Fast)</option>
+                            <option value="navier">Navier-Stokes (Quality)</option>
+                            <option value="blur">Gaussian Blur (Basic)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="list-container" id="textList">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📝</div>
+                            <p>No text detected yet.<br>Upload an image and click "Detect Text"</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BACKGROUND REMOVAL TAB -->
+        <div class="tab-content" id="background-removal">
+            <div class="workspace">
+                <div class="panel">
+                    <h2>📸 Background Removal</h2>
+                    
+                    <div class="controls">
+                        <div class="control-group">
+                            <label for="bgUpload">Upload Image</label>
+                            <input type="file" id="bgUpload" accept="image/*">
+                        </div>
+
+                        <div class="control-group">
+                            <label for="bgThreshold">Edge Threshold</label>
+                            <input type="range" id="bgThreshold" min="0.1" max="0.9" step="0.1" value="0.5">
+                            <div class="range-value" id="bgThresholdValue">0.5</div>
+                        </div>
+
+                        <div class="control-group">
+                            <label for="bgSmoothing">Edge Smoothing</label>
+                            <input type="range" id="bgSmoothing" min="0" max="10" step="1" value="2">
+                            <div class="range-value" id="bgSmoothingValue">2</div>
+                        </div>
+
+                        <div class="progress" style="display: none;" id="bgProgress">
+                            <div class="progress-bar" id="bgProgressBar"></div>
+                        </div>
+
+                        <div class="status-message" id="bgStatus"></div>
+
+                        <button id="processBgBtn" disabled>🚀 Remove Background</button>
+                        <button id="refineBgBtn" disabled class="secondary">✨ Refine Edges</button>
+                        <button id="undoBgBtn" disabled class="secondary">↶ Undo</button>
+                        <button id="downloadBgBtn" disabled>⬇️ Download PNG</button>
+                        <button id="resetBgBtn" class="secondary">🔄 Reset</button>
+                    </div>
+
+                    <div class="canvas-container">
+                        <canvas id="bgCanvas"></canvas>
+                    </div>
+
+                    <div class="info-box">
+                        💡 AI-powered background removal using advanced algorithms<br>
+                        ✅ Supports PNG with transparency<br>
+                        ✅ Adjustable edge smoothing<br>
+                        ✅ Real-time preview
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h2>🎨 Preview & Options</h2>
+                    
+                    <div class="controls">
+                        <label>Background Color</label>
+                        <input type="color" id="bgColor" value="#ffffff">
+                        
+                        <label style="margin-top: 15px;">Transparency</label>
+                        <input type="range" id="bgAlpha" min="0" max="100" step="1" value="0">
+                        <div class="range-value" id="bgAlphaValue">0% (Full Transparency)</div>
+                    </div>
+
+                    <div class="canvas-container" style="margin-top: 20px;">
+                        <canvas id="bgPreview"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BATCH PROCESSING TAB -->
+        <div class="tab-content" id="batch-processing">
+            <div class="workspace" style="grid-template-columns: 1fr;">
+                <div class="panel">
+                    <h2>🔄 Batch Processing</h2>
+                    
+                    <div class="controls">
+                        <div class="control-group">
+                            <label for="batchUpload">Upload Multiple Images</label>
+                            <input type="file" id="batchUpload" accept="image/*" multiple>
+                        </div>
+
+                        <label>Processing Mode</label>
+                        <select id="batchMode">
+                            <option value="text-removal">Text Removal</option>
+                            <option value="background-removal">Background Removal</option>
+                        </select>
+
+                        <label style="margin-top: 15px;">Batch Settings</label>
+                        <div style="background: white; padding: 10px; border-radius: 4px; border: 1px solid #ddd;">
+                            <div style="margin-bottom: 10px;">
+                                <input type="checkbox" id="autoDownload" checked>
+                                <label for="autoDownload" style="display: inline; margin-left: 5px;">Auto Download</label>
+                            </div>
+                        </div>
+
+                        <div class="status-message" id="batchStatus"></div>
+
+                        <button id="startBatchBtn" disabled style="margin-top: 15px;">▶️ Start Processing</button>
+                        <button id="pauseBatchBtn" disabled class="secondary">⏸️ Pause</button>
+                        <button id="cancelBatchBtn" class="secondary">❌ Cancel</button>
+                        <button id="downloadAllBtn" disabled>⬇️ Download All</button>
+                    </div>
+
+                    <div class="batch-grid" id="batchGrid">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📁</div>
+                            <p>Select multiple images to batch process</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SETTINGS TAB -->
+        <div class="tab-content" id="settings">
+            <div class="workspace" style="grid-template-columns: 1fr;">
+                <div class="panel">
+                    <h2>⚙️ Advanced Settings</h2>
+                    
+                    <div class="controls">
+                        <h3 style="margin-bottom: 15px;">Processing Settings</h3>
+
+                        <div class="control-group">
+                            <label for="maxCanvasSize">Max Canvas Size (pixels)</label>
+                            <input type="number" id="maxCanvasSize" value="1024" min="512" max="4096" step="256">
+                        </div>
+
+                        <div class="control-group">
+                            <label for="jpegQuality">JPEG Quality</label>
+                            <input type="range" id="jpegQuality" min="0.1" max="1" step="0.1" value="0.9">
+                            <div class="range-value" id="jpegQualityValue">90%</div>
+                        </div>
+
+                        <hr style="margin: 20px 0; border: none; border-top: 1px solid #ddd;">
+
+                        <h3 style="margin-bottom: 15px;">Color Correction</h3>
+
+                        <div class="control-group">
+                            <label for="brightness">Brightness</label>
+                            <input type="range" id="brightness" min="-50" max="50" step="1" value="0">
+                            <div class="range-value" id="brightnessValue">0</div>
+                        </div>
+
+                        <div class="control-group">
+                            <label for="contrast">Contrast</label>
+                            <input type="range" id="contrast" min="-50" max="50" step="1" value="0">
+                            <div class="range-value" id="contrastValue">0</div>
+                        </div>
+
+                        <div class="control-group">
+                            <label for="saturation">Saturation</label>
+                            <input type="range" id="saturation" min="-50" max="50" step="1" value="0">
+                            <div class="range-value" id="saturationValue">0</div>
+                        </div>
+
+                        <button id="applyColorBtn" disabled style="margin-top: 15px;">✨ Apply Color Correction</button>
+                        <button id="resetColorBtn" class="secondary">🔄 Reset Colors</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
